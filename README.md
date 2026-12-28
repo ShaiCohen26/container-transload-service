@@ -45,6 +45,35 @@ services.AddCommandPipeline();
 services.AddCommandHandler<RecordGateInCommand, RecordGateInCommandHandler>();
 ```
 
+## Kafka producers and consumers
+
+An event says that something happened. Events travel between services over Kafka, and two base classes do the work around that, so a concrete class only names its topic.
+
+`KafkaProducer<TEvent>` publishes one kind of event. It uses the shipment id as the key, so a shipment's events share a partition and stay in order.
+
+`KafkaConsumer<TEvent, TCommand>` runs in the background for as long as the service does. It reads a message, turns it into a command, sends it through the pipeline, and then acts on the result:
+
+| Result | What the consumer does |
+| --- | --- |
+| It worked, or it failed for good | Tells Kafka the message is done. The pipeline has dead-lettered the ones that failed. |
+| Transient failure, or the handler threw | Keeps the message, pauses its partition and tries again after 5 seconds. Other partitions carry on. |
+| The message can't be read | Sends it through the pipeline as an `UnreadableMessage`, which dead-letters it and parks its shipment, if the message key says which one. |
+
+```csharp
+class GateInConsumer(ConsumerConfig config, IServiceScopeFactory scopes, ILogger<GateInConsumer> logger)
+	: KafkaConsumer<GateIn, RecordGateInCommand>(config, scopes, logger)
+{
+	protected override TopicName Topic => new("gate-in");
+
+	protected override RecordGateInCommand ToCommand(GateIn gateIn) => new(gateIn.EventId, gateIn.ShipmentId);
+}
+```
+
+```csharp
+services.AddKafka(new ClientConfig { BootstrapServers = "localhost:9092" }, new ConsumerGroup("yard-service"));
+services.AddKafkaConsumer<GateInConsumer>();
+```
+
 ## Build and test
 
 You need the .NET 11 SDK.
@@ -52,3 +81,5 @@ You need the .NET 11 SDK.
 ```
 dotnet test
 ```
+
+The Kafka tests use the fake broker inside the Kafka client, so they need no Kafka. To run them against a real one, set `KAFKA_BOOTSTRAP_SERVERS`.
