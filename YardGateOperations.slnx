@@ -4,4 +4,8 @@
     <Project Path="src/YardGateOperations.Application/YardGateOperations.Application.csproj" />
     <Project Path="src/YardGateOperations.Infrastructure/YardGateOperations.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YardGateOperations.Domain.Tests/YardGateOperations.Domain.Tests.csproj" />
+    <Project Path="tests/YardGateOperations.Infrastructure.Tests/YardGateOperations.Infrastructure.Tests.csproj" />
+  </Folder>
 </Solution>
