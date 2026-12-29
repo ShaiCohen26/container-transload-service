@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YardGateOperations.Domain/YardGateOperations.Domain.csproj" />
+    <Project Path="src/YardGateOperations.Application/YardGateOperations.Application.csproj" />
+    <Project Path="src/YardGateOperations.Infrastructure/YardGateOperations.Infrastructure.csproj" />
+  </Folder>
+</Solution>
