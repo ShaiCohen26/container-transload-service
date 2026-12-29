@@ -14,10 +14,24 @@ The service follows domain-driven design in an onion architecture. Each layer is
 | `YardGateOperations.Application` | What the service can do: commands, their handlers and the pipeline around them | Domain |
 | `YardGateOperations.Infrastructure` | The outside world: Kafka, the database and other systems | Application, Domain |
 
+## The invariants
+
+An invariant is a rule that is always true. Ids and names are small types that check their own rule when they are created, so a bad one can't exist and no other code has to check again. They also can't be mixed up, as two strings could.
+
+| Type | Layer | Rule |
+| --- | --- | --- |
+| `ShipmentId` | Domain | Never empty |
+| `MessageId` | Domain | Never an empty Guid |
+| `ErrorCode` | Domain | Never empty |
+| `TopicName` | Infrastructure | A name Kafka accepts |
+| `ConsumerGroup` | Infrastructure | Never empty |
+
+The two ids arrive from outside, so a bad one is an expected failure: `ShipmentId.Create("")` returns a `Result` with an error. The other three are written in code or settings, so a bad one is a mistake and throws.
+
 ## Build and test
 
 You need the .NET 11 SDK.
 
 ```
-dotnet build
+dotnet test
 ```
